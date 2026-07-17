@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Quota Light for Codex</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">QUOTA LIGHT</p>
+          <h1 data-i18n="app.title">Quota Light for Codex</h1>
+        </div>
+        <button id="refresh-button" class="icon-button" type="button" aria-label="Refresh now" title="Refresh now" data-i18n-aria-label="refresh.label" data-i18n-title="refresh.label">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5M6.1 9A7 7 0 0 1 18 6l2 5M17.9 15A7 7 0 0 1 6 18l-2-5"/></svg>
+        </button>
+      </header>
+
+      <section class="signal-card" aria-live="polite">
+        <div class="traffic-light" id="traffic-light" data-level="gray" aria-hidden="true">
+          <span class="lamp lamp-red"></span>
+          <span class="lamp lamp-yellow"></span>
+          <span class="lamp lamp-green"></span>
+        </div>
+        <div class="signal-copy">
+          <div class="signal-title-row">
+            <h2 id="signal-title">Connecting</h2>
+            <span id="connection-badge" class="badge">Starting</span>
+          </div>
+          <p id="signal-description">Reading quota through the local Codex CLI…</p>
+        </div>
+      </section>
+
+      <section class="quota-grid" aria-label="Quota windows" data-i18n-aria-label="quota.gridLabel">
+        <article class="quota-card" id="five-hour-card" data-level="gray">
+          <div class="quota-heading">
+            <div>
+              <p class="quota-label" data-i18n="quota.fiveHour">5 hours</p>
+              <p class="quota-window" data-i18n="quota.shortWindow">Short window</p>
+            </div>
+            <span class="mini-dot" aria-hidden="true"></span>
+          </div>
+          <p class="quota-value"><strong class="remaining">—</strong><span>%</span></p>
+          <div class="progress-track"><span class="progress-fill"></span></div>
+          <p class="reset-time" data-i18n="quota.waiting">Waiting for data</p>
+        </article>
+
+        <article class="quota-card" id="weekly-card" data-level="gray">
+          <div class="quota-heading">
+            <div>
+              <p class="quota-label" data-i18n="quota.weekly">Weekly</p>
+              <p class="quota-window" data-i18n="quota.longWindow">Long window</p>
+            </div>
+            <span class="mini-dot" aria-hidden="true"></span>
+          </div>
+          <p class="quota-value"><strong class="remaining">—</strong><span>%</span></p>
+          <div class="progress-track"><span class="progress-fill"></span></div>
+          <p class="reset-time" data-i18n="quota.waiting">Waiting for data</p>
+        </article>
+      </section>
+
+      <div id="error-banner" class="error-banner" role="alert" aria-live="assertive" hidden></div>
+
+      <div class="meta-row">
+        <span id="updated-at" data-i18n="meta.neverUpdated">Not updated yet</span>
+        <span id="codex-path" class="truncate"></span>
+      </div>
+
+      <details class="settings-panel">
+        <summary>
+          <span data-i18n="settings.title">Alerts & Settings</span>
+          <span class="summary-hint" data-i18n="settings.summary">Thresholds, refresh, launch at login</span>
+        </summary>
+        <form id="settings-form" class="settings-form">
+          <div class="setting-row threshold-row">
+            <label>
+              <span data-i18n="settings.yellow">Yellow threshold</span>
+              <span class="input-with-suffix"><input id="yellow-threshold" type="number" min="2" max="90" required /><em>%</em></span>
+            </label>
+            <label>
+              <span data-i18n="settings.red">Red threshold</span>
+              <span class="input-with-suffix"><input id="red-threshold" type="number" min="1" max="50" required /><em>%</em></span>
+            </label>
+          </div>
+
+          <label class="setting-row setting-column">
+            <span data-i18n="settings.refresh">Auto refresh</span>
+            <select id="poll-interval">
+              <option value="60" data-i18n="settings.every1">Every 1 minute</option>
+              <option value="120" data-i18n="settings.every2">Every 2 minutes</option>
+              <option value="300" data-i18n="settings.every5">Every 5 minutes</option>
+              <option value="600" data-i18n="settings.every10">Every 10 minutes</option>
+            </select>
+          </label>
+
+          <label class="toggle-row">
+            <span><strong data-i18n="settings.notifications">System notifications</strong><small id="notification-status">Checking permission…</small></span>
+            <input id="notifications-enabled" type="checkbox" role="switch" />
+          </label>
+
+          <label class="toggle-row">
+            <span><strong data-i18n="settings.launchAtLogin">Launch at login</strong><small data-i18n="settings.launchPackagedOnly">Only works in the packaged app</small></span>
+            <input id="launch-at-login" type="checkbox" role="switch" />
+          </label>
+
+          <label class="setting-row setting-column advanced-path">
+            <span data-i18n="settings.codexPath">Codex CLI path (usually no change needed)</span>
+            <input id="codex-path-input" type="text" placeholder="Auto-detect Codex (codex.cmd on Windows)" data-i18n-placeholder="settings.codexPathPlaceholder" spellcheck="false" />
+          </label>
+
+          <div class="settings-actions">
+            <button id="test-notification" class="secondary-button" type="button" data-i18n="settings.testNotification">Test notification</button>
+            <button class="primary-button" type="submit" data-i18n="settings.save">Save settings</button>
+          </div>
+        </form>
+      </details>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
